@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Post Title] — DOSSIER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E7E2D2;
+    --paper-2:#DED7C2;
+    --folder:#D8CBA6;
+    --ink:#1C1F2A;
+    --ink-soft:#3A3E4B;
+    --tape:#9C2B1E;
+    --tape-dark:#7A2016;
+    --stamp:#AD7A2C;
+    --line:#C6BC9F;
+    --paper-shadow: rgba(28,31,42,0.14);
+    --radius: 2px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(28,31,42,0.045) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  a{color:inherit;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--tape-dark);
+  }
+  h1,h2,h3{font-family:'Fraunces', serif; margin:0; color:var(--ink); font-weight:600;}
+  .serif-italic{font-style:italic; font-weight:500;}
+
+  /* ---------- NAV / MASTHEAD ---------- */
+  header.masthead{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--ink);
+  }
+  .mast-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 0;
+  }
+  .mark{
+    display:flex; align-items:center; gap:12px;
+  }
+  .mark-stamp{
+    width:38px; height:38px; border-radius:50%;
+    border:1.5px solid var(--tape);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; font-weight:500; color:var(--tape);
+    transform:rotate(-8deg);
+    flex-shrink:0;
+  }
+  .mark-name{
+    font-family:'Fraunces', serif; font-weight:700; font-size:22px; letter-spacing:0.01em;
+  }
+  .mark-sub{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft);
+    letter-spacing:0.04em; margin-top:1px;
+  }
+  nav.mast-links{
+    display:flex; gap:28px; font-size:13.5px; font-weight:500;
+  }
+  nav.mast-links a{
+    text-decoration:none; color:var(--ink-soft);
+    padding-bottom:3px; border-bottom:1px solid transparent;
+    transition:border-color .2s, color .2s;
+  }
+  nav.mast-links a:hover{ color:var(--ink); border-color:var(--tape);}
+  .mast-date{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+    display:none;
+  }
+  @media(min-width:860px){ .mast-date{display:block;} }
+
+  .mast-right{ display:flex; align-items:center; gap:20px; }
+
+  .btn-follow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; letter-spacing:0.04em; text-transform:uppercase;
+    background:var(--ink); color:var(--paper);
+    border:1px solid var(--ink);
+    padding:9px 16px; border-radius:var(--radius);
+    display:inline-flex; align-items:center; gap:8px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-follow:hover{ transform:translateY(-2px); box-shadow:0 5px 0 var(--tape); }
+  .btn-follow[aria-expanded="true"]{ background:var(--tape); border-color:var(--tape); box-shadow:none; transform:none; }
+  .follow-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--tape);
+    display:inline-block;
+  }
+  .btn-follow[aria-expanded="true"] .follow-dot{ background:var(--paper); }
+
+  .follow-wrap{ position:relative; }
+  .follow-panel{
+    position:absolute; top:calc(100% + 14px); right:0;
+    width:320px;
+    background:var(--paper-2);
+    border:1px solid var(--ink);
+    box-shadow:6px 8px 0 var(--paper-shadow);
+    padding:22px;
+    display:none;
+    z-index:60;
+  }
+  .follow-panel.open{ display:block; }
+  .follow-panel-eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.1em;
+    color:var(--tape-dark); text-transform:uppercase; margin-bottom:8px;
+  }
+  .follow-panel h3{ font-size:19px; margin-bottom:8px; }
+  .follow-panel p{ font-size:13px; line-height:1.55; color:var(--ink-soft); margin:0 0 16px; }
+  #followForm{ display:flex; flex-direction:column; gap:10px; }
+  .follow-panel input[type="email"]{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    padding:11px 12px;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:var(--radius);
+  }
+  .follow-panel input[type="email"]:focus-visible{ outline:2px solid var(--tape); outline-offset:2px; }
+  .follow-submit{ width:100%; justify-content:center; padding:11px 16px; }
+  .follow-success{
+    display:none;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; line-height:1.6;
+    color:var(--ink);
+    background:var(--folder);
+    border:1px dashed var(--ink);
+    padding:12px 14px; margin-top:12px;
+  }
+  .follow-success.show{ display:block; }
+  @media(max-width:520px){ .follow-panel{ right:-70px; width:280px; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:76px 0 96px;
+    overflow:hidden;
+  }
+  .hero-file-no{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft);
+    letter-spacing:0.08em; margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(40px, 6.6vw, 84px);
+    line-height:0.98;
+    letter-spacing:-0.01em;
+    max-width:15ch;
+  }
+  .hero-sub{
+    margin-top:26px;
+    font-size:18px;
+    line-height:1.6;
+    max-width:52ch;
+    color:var(--ink-soft);
+  }
+  .hero-ctas{
+    margin-top:38px;
+    display:flex; gap:16px; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase;
+    padding:13px 22px;
+    border-radius:var(--radius);
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{ background:var(--ink); color:var(--paper); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 6px 0 var(--tape);}
+  .btn-ghost{ border:1px solid var(--ink); color:var(--ink); }
+  .btn-ghost:hover{ transform:translateY(-2px); box-shadow:0 6px 0 var(--line);}
+
+  /* red tape ribbon, signature element */
+  .tape{
+    position:absolute;
+    top:38px; right:-60px;
+    width:420px; height:64px;
+    background:linear-gradient(180deg, var(--tape) 0%, var(--tape-dark) 100%);
+    transform:rotate(10deg);
+    box-shadow:0 10px 24px rgba(0,0,0,0.18);
+  }
+  .tape::before, .tape::after{
+    content:"";
+    position:absolute; top:0; width:0; height:0;
+    border-top:32px solid transparent;
+    border-bottom:32px solid transparent;
+  }
+  .tape::before{ left:-22px; border-right:22px solid var(--paper);}
+  .tape::after{ right:-22px; border-left:22px solid var(--paper);}
+  .tape-label{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:0.22em; color:#F2E6DC;
+    text-transform:uppercase;
+  }
+  @media(max-width:760px){ .tape{display:none;} }
+
+  .knot{
+    position:absolute; bottom:40px; right:8%;
+    width:120px; opacity:0.9;
+  }
+  @media(max-width:760px){ .knot{display:none;} }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{ padding:88px 0; border-top:1px solid var(--line); }
+  .section-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:24px; margin-bottom:48px; flex-wrap:wrap;
+  }
+  .section-head h2{ font-size:clamp(28px,3.4vw,42px); margin-top:6px; max-width:16ch;}
+  .section-tag{
+    font-family:'IBM Plex Mono', monospace; font-size:12px;
+    color:var(--ink-soft); max-width:32ch; text-align:right; line-height:1.6;
+  }
+  @media(max-width:700px){ .section-tag{text-align:left;} }
+
+  /* ---------- BRIEF / OPENING STATEMENT ---------- */
+  .brief-grid{
+    display:grid; grid-template-columns: 1.4fr 1fr; gap:64px;
+  }
+  @media(max-width:860px){ .brief-grid{grid-template-columns:1fr;} }
+  .brief-copy p{
+    font-size:18px; line-height:1.75; color:var(--ink-soft); margin:0 0 20px;
+  }
+  .brief-copy p:first-of-type::first-letter{
+    font-family:'Fraunces', serif;
+    font-size:64px;
+    font-weight:700;
+    float:left;
+    line-height:0.8;
+    margin:6px 10px 0 0;
+    color:var(--tape-dark);
+  }
+  .brief-copy strong{ color:var(--ink); font-weight:600;}
+  .clause-list{
+    list-style:none; margin:0; padding:0;
+    border:1px solid var(--ink);
+    background:var(--paper-2);
+  }
+  .clause-list li{
+    padding:20px 22px;
+    border-bottom:1px solid var(--line);
+    display:grid; grid-template-columns:64px 1fr; gap:14px;
+  }
+  .clause-list li:last-child{ border-bottom:none; }
+  .clause-no{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--tape-dark);
+  }
+  .clause-list h3{ font-size:15px; font-weight:600; margin-bottom:4px;}
+  .clause-list span{ font-size:13.5px; color:var(--ink-soft); line-height:1.5;}
+
+  /* ---------- STATUS / TEAM ---------- */
+  .team-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+  }
+  @media(max-width:860px){ .team-grid{grid-template-columns:1fr;} }
+  .id-card{
+    background:var(--paper-2);
+    border:1px solid var(--ink);
+    padding:24px;
+    position:relative;
+  }
+  .id-card::before{
+    content:"ACTIVE";
+    position:absolute; top:18px; right:18px;
+    font-family:'IBM Plex Mono', monospace; font-size:10px;
+    letter-spacing:0.12em; color:var(--tape);
+    border:1px solid var(--tape); padding:3px 7px; border-radius:2px;
+  }
+  .id-photo{
+    width:56px; height:56px; border-radius:50%;
+    background:var(--ink);
+    color:var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-weight:600; font-size:20px;
+    margin-bottom:18px;
+  }
+  .id-card h3{ font-size:19px; margin-bottom:3px;}
+  .id-role{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--tape-dark);
+    text-transform:uppercase; letter-spacing:0.06em; margin-bottom:14px;
+  }
+  .id-card p{ font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0;}
+  .id-file{
+    margin-top:16px; padding-top:14px; border-top:1px dashed var(--line);
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+  }
+
+  /* ---------- WIRE / NEWS ---------- */
+  .wire{
+    background:var(--ink); color:var(--paper);
+  }
+  .wire .section-tag, .wire .eyebrow{ color:#C8BFA8; }
+  .wire-marquee-outer{
+    border-top:1px solid #3A3E4B; border-bottom:1px solid #3A3E4B;
+    overflow:hidden; margin-bottom:44px; padding:14px 0;
+  }
+  .wire-marquee{
+    display:flex; gap:48px; white-space:nowrap;
+    font-family:'IBM Plex Mono', monospace; font-size:13px;
+    animation: scrollLeft 32s linear infinite;
+    width:max-content;
+  }
+  @keyframes scrollLeft{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  .wire-marquee span{ color:var(--tape-lite,#D98A76); margin-right:10px;}
+
+  .wire-list{ display:flex; flex-direction:column; }
+  .wire-item{
+    display:grid; grid-template-columns:140px 1fr auto; gap:24px;
+    align-items:baseline;
+    padding:22px 0;
+    border-bottom:1px solid #3A3E4B;
+  }
+  .wire-item:first-child{ border-top:1px solid #3A3E4B; }
+  @media(max-width:700px){ .wire-item{grid-template-columns:1fr; gap:6px;} }
+  .wire-dateline{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#9A917A;
+    text-transform:uppercase;
+  }
+  .wire-item h3{ color:var(--paper); font-size:19px; font-weight:500; line-height:1.4;}
+  .wire-tagbox{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px;
+    color:#D98A76; border:1px solid #5A3630; padding:4px 9px; border-radius:2px;
+    white-space:nowrap; text-transform:uppercase; height:fit-content;
+  }
+
+  /* ---------- CASE FILES / BLOG TILES ---------- */
+  .tiles{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:28px;
+  }
+  @media(max-width:980px){ .tiles{grid-template-columns:repeat(2,1fr);} }
+  @media(max-width:660px){ .tiles{grid-template-columns:1fr;} }
+
+  .tile{
+    position:relative;
+    background:var(--folder);
+    border:1px solid var(--ink);
+    padding:26px 22px 22px;
+    text-decoration:none;
+    display:block;
+    transition:transform .2s ease, box-shadow .2s ease;
+    box-shadow:3px 3px 0 var(--paper-shadow);
+  }
+  .tile:hover{
+    transform:translate(-3px,-5px);
+    box-shadow:8px 10px 0 var(--paper-shadow);
+  }
+  .tile-tab{
+    position:absolute; top:-14px; left:22px;
+    background:var(--folder);
+    border:1px solid var(--ink); border-bottom:none;
+    padding:5px 12px 8px;
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px;
+    letter-spacing:0.06em; color:var(--ink-soft); text-transform:uppercase;
+  }
+  .tile-clip{
+    position:absolute; top:-9px; right:16px;
+    width:34px; height:14px;
+    background:var(--tape);
+    transform:rotate(-4deg);
+    box-shadow:0 3px 4px rgba(0,0,0,0.18);
+  }
+  .tile h3{
+    font-size:22px; line-height:1.25; margin:20px 0 12px;
+  }
+  .tile p{
+    font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0 0 20px;
+  }
+  .tile-foot{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+    border-top:1px dashed var(--ink-soft); padding-top:12px;
+  }
+  .tile-foot .read{ color:var(--tape-dark); font-weight:500;}
+
+  /* ---------- STATEMENT / OPINION & COMMENTS ---------- */
+  .statement-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:64px;
+  }
+  @media(max-width:860px){ .statement-grid{grid-template-columns:1fr;} }
+
+  .statement-note{ font-size:15px; line-height:1.7; color:var(--ink-soft); }
+  .statement-note strong{ color:var(--ink); font-weight:600; }
+
+  .comment-form{
+    background:var(--paper-2);
+    border:1px solid var(--ink);
+    padding:26px;
+  }
+  .comment-form .form-tag{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.1em;
+    color:var(--tape-dark); text-transform:uppercase; margin-bottom:6px;
+  }
+  .comment-form h3{ font-size:20px; margin-bottom:16px; }
+  .comment-form label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:11px;
+    color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em;
+    margin:14px 0 6px;
+  }
+  .comment-form label:first-of-type{ margin-top:0; }
+  .comment-form input[type="text"],
+  .comment-form input[type="email"],
+  .comment-form textarea{
+    width:100%;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14.5px;
+    padding:11px 13px;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:var(--radius);
+    resize:vertical;
+  }
+  .comment-form textarea{ min-height:120px; line-height:1.6; }
+  .comment-form input:focus-visible,
+  .comment-form textarea:focus-visible{ outline:2px solid var(--tape); outline-offset:2px; }
+  .comment-form .fine-print{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft);
+    margin-top:12px; line-height:1.6;
+  }
+  .comment-submit{ margin-top:18px; width:100%; justify-content:center; }
+  .comment-success{
+    display:none;
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; line-height:1.6;
+    color:var(--ink); background:var(--folder);
+    border:1px dashed var(--ink); padding:14px; margin-top:16px;
+  }
+  .comment-success.show{ display:block; }
+
+  /* Reusable per-post comment thread block (see post-template.html) */
+  .comment-thread-note{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft);
+    border:1px dashed var(--line); padding:14px 16px; margin-bottom:22px;
+  }
+
+  /* ---------- ARTICLE (post-template only) ---------- */
+  .article-header{ padding:64px 0 40px; border-top:none; }
+  .article-tab{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--tape-dark);
+    border:1px solid var(--tape); padding:5px 10px; border-radius:2px;
+    margin-bottom:22px;
+  }
+  .article-header h1{
+    font-size:clamp(32px, 5vw, 52px); line-height:1.08; max-width:20ch;
+  }
+  .article-meta{
+    display:flex; gap:22px; flex-wrap:wrap; align-items:center;
+    margin-top:24px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft);
+  }
+  .article-meta .dot{ color:var(--line); }
+
+  .article-body{ padding-top:0; padding-bottom:56px; }
+  .article-body-inner{ max-width:68ch; margin:0 auto; }
+  .article-body-inner p{
+    font-size:18px; line-height:1.8; color:var(--ink-soft); margin:0 0 22px;
+  }
+  .article-body-inner p:first-of-type::first-letter{
+    font-family:'Fraunces', serif; font-size:60px; font-weight:700;
+    float:left; line-height:0.8; margin:6px 10px 0 0; color:var(--tape-dark);
+  }
+  .article-body-inner h2{ font-size:26px; margin:38px 0 16px; }
+  .pull-quote{
+    border-left:3px solid var(--tape);
+    padding:6px 0 6px 22px;
+    margin:34px 0;
+    font-family:'Fraunces', serif; font-style:italic; font-size:22px;
+    color:var(--ink);
+  }
+  .article-tags{
+    display:flex; gap:10px; flex-wrap:wrap; margin-top:36px;
+  }
+  .article-tags span{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+    border:1px solid var(--line); padding:5px 10px; border-radius:2px;
+  }
+
+  /* ---------- COMMENT THREAD (per post) ---------- */
+  .thread-section{ max-width:68ch; margin:0 auto; }
+  .comment-item{
+    padding:20px 0; border-bottom:1px solid var(--line);
+  }
+  .comment-item:first-child{ border-top:1px solid var(--line); }
+  .comment-item-head{
+    display:flex; gap:12px; align-items:baseline; margin-bottom:8px;
+  }
+  .comment-item-name{ font-weight:600; font-size:14.5px; color:var(--ink); }
+  .comment-item-date{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+  }
+  .comment-item p{ font-size:14.5px; line-height:1.65; color:var(--ink-soft); margin:0; }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--paper-2); border-top:1px solid var(--ink);
+    padding:56px 0 36px;
+  }
+  .foot-grid{
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:32px;
+    margin-bottom:36px;
+  }
+  .foot-names{
+    display:flex; gap:28px; flex-wrap:wrap;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft);
+  }
+  .foot-bottom{
+    border-top:1px solid var(--line); padding-top:20px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+  }
+
+  ::selection{ background:var(--tape); color:#fff; }
+  a:focus-visible, .btn:focus-visible{ outline:2px solid var(--tape); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap mast-row">
+    <div class="mark">
+      <div class="mark-stamp">IN</div>
+      <div>
+        <div class="mark-name">DOSSIER</div>
+        <div class="mark-sub">READING THE REPUBLIC, FILE BY FILE</div>
+      </div>
+    </div>
+    <nav class="mast-links">
+      <a href="Hero.html#wire">Wire</a>
+      <a href="Hero.html#files">Case Files</a>
+      <a href="Hero.html#brief">Brief</a>
+      <a href="Hero.html#status">Status</a>
+      <a href="Hero.html#findings">Findings</a>
+      <a href="Hero.html#opinion">Say Something</a>
+    </nav>
+    <div class="mast-right">
+      <div class="mast-date" id="liveDate"></div>
+      <div class="follow-wrap">
+        <button class="btn-follow" id="followToggle" aria-expanded="false" aria-controls="followPanel">
+          <span class="follow-dot"></span> Follow
+        </button>
+        <div class="follow-panel" id="followPanel" role="dialog" aria-label="Follow Dossier">
+          <div class="follow-panel-eyebrow">Notify me / Form 07</div>
+          <h3>Get the next file first</h3>
+          <p>One email when a new case file or wire update goes out. No spam, no daily digest.</p>
+          <!-- Replace YOUR_FORM_ID below with the ID Formspree gives you at formspree.io -->
+          <form id="followForm" action="https://formspree.io/f/xkolaqaq" method="POST">
+            <input type="email" id="followEmail" name="email" placeholder="you@email.com" required autocomplete="email">
+            <input type="hidden" name="_subject" value="New Dossier follower">
+            <button type="submit" class="btn btn-primary follow-submit">File request &rarr;</button>
+          </form>
+          <div class="follow-success" id="followSuccess">Filed. We'll notify <span id="followedEmail"></span> when the next file opens.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="article-header">
+  <div class="wrap">
+    <div class="article-tab">FILE / POLICY</div>
+    <h1>An Era, A curse: No Girl!!</h1>
+    <div class="article-meta">
+      <span>By Kashansh</span>
+      <span class="dot">·</span>
+      <span>08 Jul 2026</span>
+      <span class="dot">·</span>
+      <span>[X] min read</span>
+      <span class="dot">·</span>
+      <span>File No. IN-2026/[###]</span>
+    </div>
+  </div>
+</section>
+
+<section class="article-body">
+  <div class="wrap">
+    <div class="article-body-inner">
+      <p>Imagine waking up tomorrow to a world where every daughter has disappeared.
+        <br>No sisters to share your secrets.
+        <br>No mothers to nurture and guide.
+        <br>No friends to laugh with or lean on.
+        <br>No partners to build life alongside.
+        <br>No future generations to carry on our dreams.
+</p>
+      <p>Sounds impossible? I wish I could say the same.
+        <br>Every headline, every statistic, every heartbreaking story of Crime, Violence, Discrimination, or Silence chips away at the hope we have for a safer, kinder world. 
+        <br>If things continue this way, I don’t know if I would want my daughter—or anyone’s daughter—to grow up in a country where her safety, dignity, and freedom still feel uncertain
+</p>
+      <p>We live in an era of incredible progress. We have walked on the Moon, created machines that think, and connected billions across continents in an instant. Yet, despite all these achievements, we are still failing at the most basic human challenge:</p>
+
+      <div class="pull-quote">"Why can’t we connect to each other’s hearts?
+      <br>Why haven’t we learned to value half of humanity equally?
+      <br>Where are we falling short? "</div>
+
+      <p>The truth is, this isn’t just about statistics or news stories. It’s about real lives—our daughters, sisters, mothers, friends. It’s about the world we want to leave behind for the next generation</p>
+      <p>I’m going to rip this to shreds, place a mirror for each one of us, let’s dive in ourselves, this evil prevails under us and has been passed on to us by our surroundings, during schools, friends, parents, society and most importantly the <b>Indian Education System</b> and <b>The Judiciary</b></p>
+      <h2>[Optional subheading]</h2>
+      <p>[Body paragraph under the subheading.]</p>
+      <p>[Closing paragraph.]</p>
+
+      <div class="article-tags">
+        <span>Policy</span>
+        <span>State</span>
+        <span>Explainer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comments">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Comments On This File</div>
+        <h2>What readers are saying</h2>
+      </div>
+      <div class="section-tag">Read and moderated by us — not posted automatically</div>
+    </div>
+
+    <div class="thread-section">
+      <div class="comment-thread-note">
+        Submitted statements are reviewed before anything is added here manually — this list isn't live-updating yet. For now, think of this as "the team reads every comment," not "comments post instantly."
+      </div>
+
+      <!-- Example of how an approved comment would look once added by hand.
+           Duplicate this block for each comment you choose to publish. -->
+      <div class="comment-item">
+        <div class="comment-item-head">
+          <span class="comment-item-name">[Reader Name]</span>
+          <span class="comment-item-date">· 07 Jul 2026</span>
+        </div>
+        <p>[Example approved comment text goes here.]</p>
+      </div>
+
+      <div class="comment-form" style="margin-top:36px;">
+        <div class="form-tag">Form 09 · On This File</div>
+        <h3>Add your statement on this file</h3>
+        <!-- Same Formspree form as the homepage's "Say Something" section —
+             the hidden "context" field below tells you which post a comment
+             belongs to when you check your Formspree dashboard. Replace
+             YOUR_OPINION_FORM_ID with your real form ID, and swap the
+             context value for this post's actual title before publishing. -->
+        <form id="postCommentForm" action="https://formspree.io/f/YOUR_OPINION_FORM_ID" method="POST">
+          <label for="commentName">Name (or "Anonymous")</label>
+          <input type="text" id="commentName" name="name" placeholder="Anonymous" autocomplete="name">
+
+          <label for="commentEmail">Email (not published, just so we can reply)</label>
+          <input type="email" id="commentEmail" name="email" placeholder="you@email.com" required autocomplete="email">
+
+          <label for="commentMessage">Your comment</label>
+          <textarea id="commentMessage" name="message" placeholder="What did this piece get right, wrong, or miss?" required></textarea>
+
+          <input type="hidden" name="_subject" value="New comment on a Dossier post">
+          <input type="hidden" name="context" value="[Post title — replace before publishing]">
+          <button type="submit" class="btn btn-primary comment-submit">File statement →</button>
+          <div class="fine-print">Plain text only, for now — no images or file uploads.</div>
+        </form>
+        <div class="comment-success" id="postCommentSuccess">Statement filed. Thank you — we read every one of these.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="mark-name" style="font-size:20px;">DOSSIER</div>
+        <div class="mark-sub" style="margin-top:6px;">READING THE REPUBLIC, FILE BY FILE</div>
+      </div>
+      <div class="foot-names">
+        <span>[Editor Name]</span>
+        <span>[Reporter Name]</span>
+        <span>[Analyst Name]</span>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 DOSSIER. Independently run by three people.</span>
+      <span>Corrections &amp; tips: [email@example.com]</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const d = new Date();
+  document.getElementById('liveDate').textContent = d.toLocaleDateString('en-IN', { weekday:'short', day:'2-digit', month:'short', year:'numeric' }).toUpperCase();
+
+  // Follow panel toggle
+  const followToggle = document.getElementById('followToggle');
+  const followPanel = document.getElementById('followPanel');
+  const followForm = document.getElementById('followForm');
+  const followSuccess = document.getElementById('followSuccess');
+  const followedEmail = document.getElementById('followedEmail');
+
+  function openPanel(){
+    followPanel.classList.add('open');
+    followToggle.setAttribute('aria-expanded','true');
+  }
+  function closePanel(){
+    followPanel.classList.remove('open');
+    followToggle.setAttribute('aria-expanded','false');
+  }
+
+  followToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    followPanel.classList.contains('open') ? closePanel() : openPanel();
+  });
+
+  document.addEventListener('click', (e) => {
+    if(!followPanel.contains(e.target) && e.target !== followToggle){ closePanel(); }
+  });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape'){ closePanel(); } });
+
+  followForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const emailInput = document.getElementById('followEmail');
+    const email = emailInput.value;
+    const submitBtn = followForm.querySelector('.follow-submit');
+    const originalLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Filing…';
+    submitBtn.disabled = true;
+
+    try{
+      const res = await fetch(followForm.action, {
+        method: 'POST',
+        body: new FormData(followForm),
+        headers: { 'Accept': 'application/json' }
+      });
+      if(res.ok){
+        followedEmail.textContent = email;
+        followForm.style.display = 'none';
+        followSuccess.classList.add('show');
+      } else {
+        submitBtn.textContent = 'Couldn\'t file — try again';
+        submitBtn.disabled = false;
+      }
+    } catch(err){
+      // Likely means the YOUR_FORM_ID placeholder hasn't been swapped for a real
+      // Formspree endpoint yet. See setup note above the <form> tag.
+      submitBtn.textContent = 'Couldn\'t file — try again';
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Per-post comment form
+  const postCommentForm = document.getElementById('postCommentForm');
+  const postCommentSuccess = document.getElementById('postCommentSuccess');
+
+  postCommentForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = postCommentForm.querySelector('.comment-submit');
+    submitBtn.textContent = 'Filing…';
+    submitBtn.disabled = true;
+
+    try{
+      const res = await fetch(postCommentForm.action, {
+        method: 'POST',
+        body: new FormData(postCommentForm),
+        headers: { 'Accept': 'application/json' }
+      });
+      if(res.ok){
+        postCommentForm.style.display = 'none';
+        postCommentSuccess.classList.add('show');
+      } else {
+        submitBtn.textContent = 'Couldn\'t file — try again';
+        submitBtn.disabled = false;
+      }
+    } catch(err){
+      // Likely means YOUR_OPINION_FORM_ID hasn't been swapped for a real
+      // Formspree endpoint yet.
+      submitBtn.textContent = 'Couldn\'t file — try again';
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>

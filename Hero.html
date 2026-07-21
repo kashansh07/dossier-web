@@ -112,9 +112,9 @@
     display: block; width: 100%; height: 2px; background: var(--ink);
     transition: transform .2s ease, opacity .2s ease;                              /* Lines*/
   }                              
-  .menu-toggle [aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .menu-toggle [aria-expanded="true"] span:nth-child(2) { opacity: 0;}
-  .menu-toggle [aria-expanded="true"] span:nth-child(3) {transform: translateY(-7px) rotate(-45deg);}        /* cross-icon transofrmation */
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0;}
+  .menu-toggle[aria-expanded="true"] span:nth-child(3) {transform: translateY(-7px) rotate(-45deg);}        /* cross-icon transofrmation */
 
   @media(max-width:760px) {
     .menu-toggle{ display: flex; order: 3; margin-left: 4px; }                                                     /* Show on mobile */
@@ -536,7 +536,7 @@
     <span></span><span></span><span></span>
   </button>
 <!-- ----------------------------------------------------------------- -->
-    <nav class="mast-links">
+    <nav class="mast-links" id="mastLinks">
       <a href="#wire">Wire</a>
       <a href="#files">Case Files</a>
       <a href="#brief">Brief</a>

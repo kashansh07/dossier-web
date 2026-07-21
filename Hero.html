@@ -41,6 +41,7 @@
 
   a{color:inherit;}
   .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  @media(max-width:480px) { .wrap{padding:0 20px;} }  /* <---------------- added MOB */
   .eyebrow{
     font-family:'IBM Plex Mono', monospace;
     font-size:12px;
@@ -97,6 +98,39 @@
 
   .mast-right{ display:flex; align-items:center; gap:20px; }
 
+
+  /* --------------------------------- MOBILE MENU CLUB TOGGLE (3 VERT. LINES) ------------------------------------------- */
+  .menu-toggle{                                                                     
+    display: none;               
+    flex-direction: column; justify-content:center; gap:5px;                        /* 3 Vert icon sttyle */
+    width: 34px; height: 34px;
+    background: none; border: none; padding: 0; cursor: pointer;
+    flex-shrink: 0;
+  }                    
+  
+  .menu-toggle span {
+    display: block; width: 100%; height: 2px; background: var(--ink);
+    transition: transform .2s ease, opacity .2s ease;                              /* Lines*/
+  }                              
+  .menu-toggle [aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle [aria-expanded="true"] span:nth-child(2) { opacity: 0;}
+  .menu-toggle [aria-expanded="true"] span:nth-child(3) {transform: translateY(-7px) rotate(-45deg);}        /* cross-icon transofrmation */
+
+  @media(max-width:760px) {
+    .menu-toggle{ display: flex; order: 3; margin-left: 4px; }                                                     /* Show on mobile */
+    nav.mast-links{ 
+      position: absolute; top:100%; left:0; right: 0;
+      flex-direction: column; gap: 0;
+      background: var(--paper); border-bottom: 1px solid var(--ink);
+      max-height: 0;  overflow: hidden; transition: max-height .25s ease;
+    }          
+    nav.mast-links.open{ max-height: 420px;}                                          /* Dropdown list */
+    nav.mast-links a{
+      padding: 16px 24px; border-bottom: 1px solid var(--line); width: 100%; box-sizing: border-box;
+    }                                        /* full-width tap targets */
+    .mast-date{ display: none !important;}
+  }
+
   .btn-follow{
     font-family:'IBM Plex Mono', monospace;
     font-size:12.5px; letter-spacing:0.04em; text-transform:uppercase;
@@ -136,7 +170,7 @@
   #followForm{ display:flex; flex-direction:column; gap:10px; }
   .follow-panel input[type="email"]{
     font-family:'IBM Plex Sans', sans-serif;
-    font-size:14px;
+    font-size:16px;
     padding:11px 12px;
     border:1px solid var(--ink);
     background:var(--paper);
@@ -155,7 +189,7 @@
     padding:12px 14px; margin-top:12px;
   }
   .follow-success.show{ display:block; }
-  @media(max-width:520px){ .follow-panel{ right:-70px; width:280px; } }
+  @media(max-width:520px){ .follow-panel{ right:0px; width:min(320px, calc(100vw - 40px)); } }
 
   /* ---------- HERO ---------- */
   .hero{
@@ -432,7 +466,7 @@
   .comment-form textarea{
     width:100%;
     font-family:'IBM Plex Sans', sans-serif;
-    font-size:14.5px;
+    font-size:16px;
     padding:11px 13px;
     border:1px solid var(--ink);
     background:var(--paper);
@@ -496,6 +530,12 @@
         <div class="mark-sub">READING THE REPUBLIC, FILE BY FILE</div>
       </div>
     </div>
+
+<!-- ------------------------- MOBILE ACCESS-------------------------- -->
+  <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mastLinks" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+<!-- ----------------------------------------------------------------- -->
     <nav class="mast-links">
       <a href="#wire">Wire</a>
       <a href="#files">Case Files</a>
@@ -824,6 +864,29 @@ Who benefits from our division?? </b>
 <script>
   const d = new Date();
   document.getElementById('liveDate').textContent = d.toLocaleDateString('en-IN', { weekday:'short', day:'2-digit', month:'short', year:'numeric' }).toUpperCase();
+
+  // Mobile Toggle
+  const menuToggle = document.getElementById('menuToggle');
+  const mastLinks = document.getElementById('mastLinks');
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = mastLinks.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', isOpen);
+  });
+
+  mastLinks.querySelectorAll('a').forEach((link) => {                
+    link.addEventListener('click', () => {
+      mastLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      mastLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   // Follow panel toggle
   const followToggle = document.getElementById('followToggle');
